@@ -15,8 +15,12 @@ package santa
 //     (the blesser checks this).
 //   - tx A's tree defines ValDef(1), tx B's is the bare ValUse(1). The JVM rejects tx B. On one shared reader it
 //     would resolve (checked too). The twin: tx B defines its own.
-// - `Transaction.valdef_scope`: within one transaction, output 0 defines ValDef(1) and output 1's tree is the bare
-//   ValUse(1). The JVM accepts. The reverse order rejects, since the store is still empty when output 0 parses.
+// - `Transaction.valdef_scope`: within one transaction:
+//   - entries #0-#1: output 0 defines ValDef(1), output 1's is the bare ValUse(1). The JVM accepts (#0).
+//     The reverse order rejects (#1).
+//   - entries #2-#3: output 0's R4 holds an SBox constant whose ErgoTree defines ValDef(1), output 1's is
+//     the bare ValUse(1). The JVM parses the SBox's tree on the shared reader, so ValDef(1) reaches output 1:
+//     accept (#2). The reverse order rejects (#3).
 //
 // Blessed through the JVM's own paths: ergo-core's BlockTransactionsSerializer (via WireCanonicalize's
 // BlockTransactions arm) and sigma-state's transaction serializer, under the node's v6 context (3, 3).
@@ -26,11 +30,11 @@ import scala.util.{Failure, Success, Try}
 import io.circe.Json
 import scorex.util.encode.Base16
 import sigma.VersionContext
-import sigma.ast.{BlockValue, ErgoTree, SSigmaProp, SigmaPropConstant, ValDef, ValUse}
+import sigma.ast.{BlockValue, BoxConstant, ErgoTree, SSigmaProp, SigmaPropConstant, ValDef, ValUse}
 import sigma.ast.syntax.SigmaPropValue
-import sigma.data.TrivialProp
+import sigma.data.{CBox, TrivialProp}
 import sigma.serialization.{ErgoTreeSerializer, SigmaSerializer}
-import org.ergoplatform.{ErgoBoxCandidate, ErgoLikeTransaction}
+import org.ergoplatform.{ErgoBox, ErgoBoxCandidate, ErgoLikeTransaction}
 
 import RentFixtures._
 
@@ -151,6 +155,30 @@ object AuthoredWireReaderScope {
         "The twin of #2: tx B's tree defines its own ValDef(1). Round-trip identity.",
         section(Seq(txDefining, txDefining2))))
 
+    // Nested box in output register: the JVM parses the SBox's tree on the same reader, so ValDefs in it reach
+    // sibling outputs. (DataSerializer.scala:36 — parseSValue(SBox) calls parseErgoTreeBytes(r) on the shared reader.)
+    val nestedBox = VersionContext.withVersions(V3, V3) {
+      val nestedCandidate = candidate(1L, 1,
+        ErgoTree(ErgoTree.ZeroHeader, IndexedSeq(),
+          BlockValue(IndexedSeq(ValDef(1, SigmaPropConstant(TrivialProp.TrueProp))),
+            ValUse(1, SSigmaProp)).asInstanceOf[SigmaPropValue]))
+      nestedCandidate.toBox(scorex.util.bytesToId(digest("santa:wrs:nested")), 0.toShort)
+    }
+    val regBox = BoxConstant(CBox(nestedBox))
+
+    val txNestedOut0 = VersionContext.withVersions(V3, V3) {
+      val out0 = candidate(1000000L, 1, TrueTree, regs = Map(ErgoBox.R4 -> regBox))
+      val out1 = candidate(2000000L, 1,
+        ErgoTree(ErgoTree.ZeroHeader, IndexedSeq(), ValUse(1, SSigmaProp).asInstanceOf[SigmaPropValue]))
+      txBytes(tx(Seq(input(box("santa:wrs:nested-tx", 3000000L, 1), ext())), Seq(out0, out1)))
+    }
+    val txNestedOut1 = VersionContext.withVersions(V3, V3) {
+      val out0 = candidate(1000000L, 1,
+        ErgoTree(ErgoTree.ZeroHeader, IndexedSeq(), ValUse(1, SSigmaProp).asInstanceOf[SigmaPropValue]))
+      val out1 = candidate(2000000L, 1, TrueTree, regs = Map(ErgoBox.R4 -> regBox))
+      txBytes(tx(Seq(input(box("santa:wrs:nested-tx-rev", 3000000L, 1), ext())), Seq(out0, out1)))
+    }
+
     val txEntries = Seq(
       accept("tx-valdef-out0-valuse-out1-accept#0", "Transaction",
         "One transaction, two outputs: output 0's tree is BlockValue(ValDef(1, SigmaProp(true)), ValUse(1)), output " +
@@ -161,7 +189,21 @@ object AuthoredWireReaderScope {
       reject("tx-valuse-out0-valdef-out1-reject#1", "Transaction",
         "The same outputs in the reverse order: output 0's bare ValUse(1) parses before any ValDef(1), so the store is " +
         "empty and the JVM rejects (NoSuchElementException).",
-        txWithTrees("santa:wrs:rev", Seq(1000000L -> UsingTree, 2000000L -> DefiningTree)), mention = "NoSuchElementException"))
+        txWithTrees("santa:wrs:rev", Seq(1000000L -> UsingTree, 2000000L -> DefiningTree)), mention = "NoSuchElementException"),
+      accept("tx-sbox-register-valdef-out0-valuse-out1-accept#2", "Transaction",
+        "One transaction, two outputs: output 0's R4 holds an SBox constant (BoxConstant) whose ErgoTree is " +
+        "BlockValue(ValDef(1, SigmaProp(true)), ValUse(1)); output 1's ErgoTree is the bare ValUse(1) (00 72 01). " +
+        "The JVM parses the SBox data during output 0's register parsing (DataSerializer.parseSValue calls " +
+        "parseErgoTreeBytes on the shared reader), so the ValDef(1) is in the reader's store when output 1's tree " +
+        "parses. An impl that creates a fresh ValDef store for parseErgoTreeBytes (e.g. ergots) rejects: the " +
+        "over-reject.",
+        txNestedOut0),
+      reject("tx-sbox-register-valuse-out0-valdef-out1-reject#3", "Transaction",
+        "The same two outputs in reverse order: output 0's tree is the bare ValUse(1), output 1's R4 holds the " +
+        "SBox with ValDef(1). Output 0's ValUse(1) parses before any ValDef(1) is registered (the SBox's tree " +
+        "hasn't been parsed yet), so the store is empty and the JVM rejects (NoSuchElementException). The control " +
+        "for #2: even the JVM rejects when the ValUse comes first.",
+        txNestedOut1, mention = "NoSuchElementException"))
 
     def envelope(op: String, blessedBy: String, es: Seq[Json]): Json = Json.obj(
       "schema"     -> Json.fromString("santa-wire/v1"),
