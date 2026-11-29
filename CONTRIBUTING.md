@@ -23,14 +23,17 @@ once.
   (the pins are in the README), run by a blesser in `jvm-blesser/`. An expectation is never written by hand and
   never taken from another implementation. Inputs from another project's fixtures are welcome (`vendored`), but
   their expectations are derived again through the reference.
-- **Vector files are generated.** A blesser is a test suite in `jvm-blesser/`. Running it (`sbt test`, or
-  `sbt "testOnly santa.<suite>"` for one) puts its inputs through the reference, checks the result (entry names,
-  counts, pinned values), and writes the vector file. Some blessers write straight into `vectors/`; others write to
-  a staging directory under `jvm-blesser/target/`, and the file is copied in from there. To change an entry, change
-  the blesser or its inputs and bless again; do not edit the JSON. A hand edit doesn't survive the checks: a
-  blesser that writes into `vectors/` overwrites it on the next bless, `EvalConformanceTest` re-evaluates every
-  committed eval vector through the reference, and on every tier the reference's own runner, rudolph, has to grade
-  the committed corpus with no reds.
+- **Vector files are generated.** A blesser is a test suite in `jvm-blesser/`. Running it
+  (`sbt "testOnly santa.<suite>"`) puts its inputs through the reference, checks the result (entry names, counts,
+  pinned values), and writes the vector file. Some blessers write straight into `vectors/`; others write to a
+  staging directory under `jvm-blesser/target/`, and the file is copied in from there. To change an entry, change
+  the blesser or its inputs and bless again; do not edit the JSON.
+- **Run only the suites you changed.** A full `sbt test` re-blesses every blesser, and a few of them produce
+  different bytes on every run (a fake-PoW chain drawn with random values, a signature with a fresh nonce), so it
+  rewrites files you never touched. Don't commit those changes.
+- **A hand edit doesn't survive the checks.** A blesser that writes into `vectors/` overwrites it on the next
+  bless, `EvalConformanceTest` re-evaluates every committed eval vector through the reference, and on every tier
+  the reference's own runner, rudolph, has to grade the committed corpus with no reds.
 - **Append, never renumber.** Other projects copy vector files verbatim. New entries go at the end of a file, and
   entry names are unique within it, because results are keyed by name.
 - **A new oracle release re-derives everything.** When the reference ships a stable release, the oracle moves to
