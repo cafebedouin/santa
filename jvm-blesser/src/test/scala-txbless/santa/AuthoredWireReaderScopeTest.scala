@@ -47,7 +47,8 @@ class AuthoredWireReaderScopeTest extends munit.FunSuite {
 
   test("one transaction: a ValDef in output 0 reaches output 1; the reverse order rejects") {
     val es = entries(AuthoredWireReaderScope.OpTx)
-    assertEquals(es.map(isReject), List(false, true))
+    assertEquals(es.size, 4, "two ValDef-scope + two SBox-register ValDef-scope")
+    assertEquals(es.map(isReject), List(false, true, false, true), "accept, reject, accept, reject")
     assert(bytesHex(es(0)).endsWith("02" + cand(V1M, Defining) + cand(V2M, UsingOnly)), "outputs: defining, then using")
     assert(bytesHex(es(1)).endsWith("02" + cand(V1M, UsingOnly) + cand(V2M, Defining)), "outputs: using, then defining")
   }
