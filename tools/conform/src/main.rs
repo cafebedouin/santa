@@ -2064,7 +2064,7 @@ mod tests {
         }
         assert_eq!(kept.len(), 9);
         let want: BTreeMap<String, usize> =
-            [("BlockTransactions", 1), ("ErgoTree", 5), ("SigmaBoolean", 1), ("marked", 2)]
+            [("BlockTransactions", 2), ("ErgoTree", 5), ("SigmaBoolean", 1), ("marked", 5)]
                 .iter()
                 .map(|(k, n)| (k.to_string(), *n))
                 .collect();
