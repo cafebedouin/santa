@@ -351,7 +351,8 @@ vectors, the more the vectors are worth. Help is wanted with:
 - **Design.** The vector schemas, the runner contracts, the check.
 
 A conversation beats a big pull request: read the [contracts](docs/contract/), and open an issue about where you
-would like to plug in.
+would like to plug in. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules a contribution is held to, and why:
+where expectations come from, what makes a vector worth adding, and why behaviour the chain cannot reach stays out.
 
 ## Related
 
