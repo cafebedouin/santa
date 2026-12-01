@@ -1,0 +1,185 @@
+{
+  "schema" : "santa-eval/v2",
+  "op" : "GroupElement.compressed_prefix",
+  "blessed_by" : "jvm:sigma-state-6.0.7",
+  "source" : "santa:authored-group-element-compressed-prefix",
+  "entries" : [
+    {
+      "name" : "decodepoint-var-02-true#0",
+      "script" : "{ (b: Coll[Byte]) => decodePoint(b) == groupGenerator }, b = 02 ‖ X(g)  // the generator: true",
+      "tree_bytes_hex" : "1b0b0093eee4e3010edb6a01dd",
+      "input" : {
+        "kind" : "Coll[Byte]",
+        "value_hex" : "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : {
+          "kind" : "Boolean",
+          "value" : true
+        },
+        "cost" : 516,
+        "error" : null
+      }
+    },
+    {
+      "name" : "decodepoint-var-03-false#1",
+      "script" : "{ (b: Coll[Byte]) => decodePoint(b) == groupGenerator }, b = 03 ‖ X(g)  // the generator's negation: false",
+      "tree_bytes_hex" : "1b0b0093eee4e3010edb6a01dd",
+      "input" : {
+        "kind" : "Coll[Byte]",
+        "value_hex" : "0379be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : {
+          "kind" : "Boolean",
+          "value" : false
+        },
+        "cost" : 516,
+        "error" : null
+      }
+    },
+    {
+      "name" : "decodepoint-var-05-errored#2",
+      "script" : "{ (b: Coll[Byte]) => decodePoint(b) == groupGenerator }, b = 05 ‖ X(g)  // the reference's decodePoint takes 0x00 (the identity), 0x02 and 0x03 only: `Invalid point encoding 0x5` -> errored. A decoder that reads 0x05 as a compact tag with y even (the `sec1` crate's Compact tag) returns the generator and true",
+      "tree_bytes_hex" : "1b0b0093eee4e3010edb6a01dd",
+      "input" : {
+        "kind" : "Coll[Byte]",
+        "value_hex" : "0579be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "decodepoint-const-02-v3-true#3",
+      "script" : "sigmaProp(decodePoint(<Coll[Byte] 02 ‖ X(g)>) == groupGenerator), tree v3, the v6.0.8 compiler's bytes  // TrueProp",
+      "tree_bytes_hex" : "0b2ad193ee0e210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : {
+          "kind" : "SigmaProp",
+          "raw_hex" : "d3"
+        },
+        "cost" : 511,
+        "error" : null
+      }
+    },
+    {
+      "name" : "decodepoint-const-05-v3-errored#4",
+      "script" : "sigmaProp(decodePoint(<Coll[Byte] 05 ‖ X(g)>) == groupGenerator), tree v3, the v6.0.8 compiler's bytes  // the tree parses (an output can carry it); its spend: `Invalid point encoding 0x5` -> errored",
+      "tree_bytes_hex" : "0b2ad193ee0e210579be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "decodepoint-const-05-v0-errored#5",
+      "script" : "sigmaProp(decodePoint(<Coll[Byte] 05 ‖ X(g)>) == groupGenerator), tree v0, unsized  // the same at tree version 0: `Invalid point encoding 0x5` -> errored",
+      "tree_bytes_hex" : "00d193ee0e210579be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 0
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "deserializeto-ge-02-true#6",
+      "script" : "sigmaProp(Global.deserializeTo[GroupElement](<Coll[Byte] 02 ‖ X(g)>) == groupGenerator), tree v3  // TrueProp",
+      "tree_bytes_hex" : "0b2fd193dc6a04dd010e210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179807db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : {
+          "kind" : "SigmaProp",
+          "raw_hex" : "d3"
+        },
+        "cost" : 384,
+        "error" : null
+      }
+    },
+    {
+      "name" : "deserializeto-ge-05-errored#7",
+      "script" : "sigmaProp(Global.deserializeTo[GroupElement](<Coll[Byte] 05 ‖ X(g)>) == groupGenerator), tree v3  // the same serializer: `Invalid point encoding 0x5` -> errored",
+      "tree_bytes_hex" : "0b2fd193dc6a04dd010e210579be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f8179807db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "decodepoint-const-02-v0-true#8",
+      "script" : "sigmaProp(decodePoint(<Coll[Byte] 02 ‖ X(g)>) == groupGenerator), tree v0, unsized  // the 0x02 twin of #5 at tree version 0: TrueProp",
+      "tree_bytes_hex" : "00d193ee0e210279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798db6a01dd",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 0
+      },
+      "expected" : {
+        "value" : {
+          "kind" : "SigmaProp",
+          "raw_hex" : "d3"
+        },
+        "cost" : 511,
+        "error" : null
+      }
+    }
+  ]
+}

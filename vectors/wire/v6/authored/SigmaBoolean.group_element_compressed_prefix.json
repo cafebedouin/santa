@@ -1,0 +1,30 @@
+{
+  "schema" : "santa-wire/v1",
+  "op" : "SigmaBoolean.group_element_compressed_prefix",
+  "blessed_by" : "jvm:sigma-state-6.0.7",
+  "entries" : [
+    {
+      "name" : "provedlog-05-generator-reject#0",
+      "kind" : "SigmaBoolean",
+      "source" : "santa:authored-group-element-compressed-prefix",
+      "description" : "A ProveDlog SigmaBoolean (`cd`) whose key is `05 ‖ X(g)`. The reference's `GroupElementSerializer` reads 33 bytes and BouncyCastle's `decodePoint` takes only 0x02 and 0x03 (0x00 is the identity, read separately), so it refuses 0x05 (`Invalid point encoding 0x5`). x here is valid and its point has even y, so a decoder that takes 0x05 as a compact tag and picks the even y (as the RustCrypto `sec1` crate's Compact tag, from draft-jivsov-ecc-compact, decodes in k256; SEC 1 itself defines no 0x05) reads the same point as `02 ‖ X` and accepts bytes the reference refuses.",
+      "bytes_hex" : "cd0579be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "error" : "errored",
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      }
+    },
+    {
+      "name" : "provedlog-02-generator-accept#1",
+      "kind" : "SigmaBoolean",
+      "source" : "santa:authored-group-element-compressed-prefix",
+      "description" : "CONTROL: the same ProveDlog with 0x02. Round-trips to its own bytes.",
+      "bytes_hex" : "cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      }
+    }
+  ]
+}
