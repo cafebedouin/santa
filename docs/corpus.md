@@ -15,7 +15,7 @@ given, it is the size when this page was written; `./validate` prints the curren
 
 ## Eval
 
-About 50,000 entries in 486 files, each `ErgoTree bytes (+ its inputs) → typed value + raw JIT cost`, committed with
+About 50,000 entries in 487 files, each `ErgoTree bytes (+ its inputs) → typed value + raw JIT cost`, committed with
 the `(activated, ergoTree)` version it was blessed under.
 
 - **By provenance:** 2,026 produced by the reference interpreter (`sigma-state`) from its own language
@@ -50,15 +50,15 @@ the `(activated, ergoTree)` version it was blessed under.
 
 ## Wire
 
-1,530 entries, each `bytes → the reference's re-serialization`, or a refusal. By kind:
+1,547 entries, each `bytes → the reference's re-serialization`, or a refusal. By kind:
 
 | Kind | Entries |
 |---|---|
-| Transaction | 532 |
+| Transaction | 535 |
 | Box | 419 |
-| ErgoTree | 347 |
-| Constant | 187 |
-| SigmaBoolean | 20 |
+| ErgoTree | 352 |
+| Constant | 194 |
+| SigmaBoolean | 22 |
 | BlockTransactions (a block's transactions section) | 25 |
 
 - **The vendored round-trips** (`wire/v5/vendored/`) come from ergots' `fixture-gen` and Fleet's serializer test
@@ -72,6 +72,12 @@ The reject arm (`wire/v6/authored/`) pins bytes the reference refuses at parse, 
 other side of the bound:
 
 - soft-fork SHeader constants;
+- **a group element's first byte:** the reference reads a 33-byte point with a first byte of 0x00 (the identity),
+  0x02 or 0x03, and nothing else. `05 ‖ X` over a valid X (the `sec1` crate's Compact tag, x alone; not a SEC 1
+  encoding) rejects in a GroupElement, SigmaProp(ProveDlog) and SigmaProp(ProveDHTuple) constant, a ProveDlog
+  SigmaBoolean and a P2PK tree, size-flagged or not (an `IllegalArgumentException`, which the size bit does not
+  degrade). A tree that carries the same bytes as a `Coll[Byte]` parses, and `decodePoint` and
+  `deserializeTo[GroupElement]` refuse them at evaluation (the eval family `GroupElement.compressed_prefix`);
 - **ContextExtension bounds:** a count of 128 or more, and a variable id of `0x80` or more (since sigma-state 6.0.5);
 - **ContextExtension values:** a v6-only type (`CheckV6Type`: Option, Header, UnsignedBigInt), and a value nested past
   the reader's 110-level cap;

@@ -142,7 +142,10 @@ arms are named non-goals, to be specified when built (do not implement against t
 - **Wire reject/mutation arm — LIVE** (§3; `error` in `schema/santa-wire.vector.schema.json`):
   bytes the JVM rejects at parse, each built so a lenient parser round-trips them cleanly and the
   over-accept surfaces as bytes rather than an incidental EOF. Families in `wire/v6/authored/`: the
-  soft-fork SHeader-constant rejects; the ContextExtension bounds (count ≥ 128, id ≥ 0x80 —
+  soft-fork SHeader-constant rejects; a group element whose 33 bytes start with 0x05 over a valid x (only 0x00, 0x02
+  and 0x03 parse; in a GroupElement, ProveDlog or ProveDHTuple constant, a ProveDlog SigmaBoolean, and a P2PK tree
+  unsized or size-flagged, the size bit not degrading it —
+  `{Constant,SigmaBoolean,ErgoTree}.group_element_compressed_prefix`); the ContextExtension bounds (count ≥ 128, id ≥ 0x80 —
   `Transaction.context_extension_{count,id}_bound`); the ContextExtension value rules (a v6-only
   type — Option, Header or UnsignedBigInt, also inside a collection or tuple — rejected by
   `CheckV6Type`, rule 1019; a value nested past the reader's 110-level cap —

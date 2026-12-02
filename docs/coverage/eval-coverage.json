@@ -9914,8 +9914,8 @@
       "version" : "v6"
     },
     "v6/authored/Global.serialize_Header.json" : {
-      "accepts" : 1,
-      "entries" : 1,
+      "accepts" : 2,
+      "entries" : 2,
       "methods" : [
         "106:3 SigmaDslBuilder.serialize"
       ],
@@ -9933,7 +9933,7 @@
       "rejects" : 0,
       "tree_shapes" : [
         {
-          "accepts" : 1,
+          "accepts" : 2,
           "constant_segregation" : true,
           "has_deserialize" : false,
           "has_size" : true,
@@ -10892,6 +10892,56 @@
           "has_deserialize" : false,
           "has_size" : true,
           "rejects" : 0,
+          "tree_version" : 3
+        }
+      ],
+      "unwalked" : 0,
+      "version" : "v6"
+    },
+    "v6/authored/GroupElement.compressed_prefix.json" : {
+      "accepts" : 5,
+      "entries" : 9,
+      "methods" : [
+        "106:1 SigmaDslBuilder.groupGenerator",
+        "106:4 SigmaDslBuilder.deserializeTo"
+      ],
+      "op" : "GroupElement.compressed_prefix",
+      "ops" : [
+        "BoolToSigmaProp",
+        "Const",
+        "DecodePoint",
+        "EQ",
+        "GetVar",
+        "Global$",
+        "GroupGenerator$",
+        "MethodCall",
+        "OptionGet"
+      ],
+      "provenance" : "authored",
+      "rejects" : 4,
+      "tree_shapes" : [
+        {
+          "accepts" : 1,
+          "constant_segregation" : false,
+          "has_deserialize" : false,
+          "has_size" : false,
+          "rejects" : 1,
+          "tree_version" : 0
+        },
+        {
+          "accepts" : 2,
+          "constant_segregation" : false,
+          "has_deserialize" : false,
+          "has_size" : true,
+          "rejects" : 2,
+          "tree_version" : 3
+        },
+        {
+          "accepts" : 2,
+          "constant_segregation" : true,
+          "has_deserialize" : false,
+          "has_size" : true,
+          "rejects" : 1,
           "tree_version" : 3
         }
       ],
@@ -18812,6 +18862,7 @@
     "106:1" : {
       "families" : [
         "v5/spec/groupGenerator_equivalence.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/MethodCall.v5_methods_missing_in_rust.json",
         "v6/authored/Numeric.methodcall_ids.json"
       ],
@@ -18906,6 +18957,7 @@
         "v6/authored/Global.deserializeTo_Box_token_window.json",
         "v6/authored/Global.deserializeTo_Box_type_var_name_range.json",
         "v6/authored/Global.deserializeTo_Header_id_basis.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/MethodCall.static_type_substitution_v6.json",
         "v6/authored/OR.item_by_item_context_v6.json",
         "v6/authored/String.jdk_utf8_decode_v6.json",
@@ -20874,6 +20926,7 @@
         "v6/authored/Coll.length_limit_whole_trees_v6.json",
         "v6/authored/ConstantPlaceholder.segregated_tuple_v6.json",
         "v6/authored/Global.serialize_small_tuple.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/MethodCall.argument_widening_v6.json",
         "v6/authored/OR.item_by_item_v6.json",
         "v6/authored/SigmaProp.methodcall_ids.json",
@@ -21551,6 +21604,7 @@
         "v6/authored/Global.serialize_shared_nested_bounded_G_size_serialize_32768x8192.json",
         "v6/authored/Global.serialize_small_tuple.json",
         "v6/authored/Global.serialize_tuple_arm.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/GroupElement.exp_methodcall_wide_exponent.json",
         "v6/authored/MethodCall.argument_widening_v6.json",
         "v6/authored/MethodCall.numeric_receiver_width.json",
@@ -21865,6 +21919,7 @@
     "DecodePoint" : {
       "families" : [
         "v5/spec/decodePoint_GroupElement.getEncoded_equivalence.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/spec/decode-point.json"
       ],
       "op_codes" : [
@@ -21972,6 +22027,7 @@
         "v6/authored/Global.deserializeTo_Box_type_var_name_range.json",
         "v6/authored/Global.deserializeTo_Header_id_basis.json",
         "v6/authored/Global.serialize_small_tuple.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/MethodCall.argument_widening_v6.json",
         "v6/authored/MethodCall.static_type_substitution_v6.json",
         "v6/authored/MethodCall.unspecialised_call_names_v6.json",
@@ -23121,6 +23177,7 @@
         "v6/authored/Global.serialize_SigmaProp.json",
         "v6/authored/Global.serialize_SigmaProp_conjectures.json",
         "v6/authored/Global.serialize_UnsignedBigInt.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/Header.property_accessors.json",
         "v6/authored/Header.version_unparsedbytes_gate.json",
         "v6/authored/MethodCall.v5_methods_dedicated_node_control.json",
@@ -23285,6 +23342,7 @@
         "v6/authored/Global.serialize_small_tuple.json",
         "v6/authored/Global.serialize_tuple_arm.json",
         "v6/authored/Global.some_none.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/MethodCall.argument_widening_v6.json",
         "v6/authored/MethodCall.receiver_kind.json",
         "v6/authored/MethodCall.static_type_substitution_v6.json",
@@ -23348,6 +23406,7 @@
         "v6/authored/Coll.reference_store_ops.json",
         "v6/authored/Coll.store_runtime_array_class.json",
         "v6/authored/EQ.comparer_dispatch.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/GroupElement.exp_methodcall_wide_exponent.json",
         "v6/authored/MethodCall.argument_widening_v6.json",
         "v6/authored/MethodCall.v5_methods_dedicated_node_control.json",
@@ -24015,6 +24074,7 @@
         "v6/authored/Global.serialize_small_tuple.json",
         "v6/authored/Global.serialize_tuple_arm.json",
         "v6/authored/Global.some_none.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/GroupElement.expUnsigned.json",
         "v6/authored/GroupElement.exp_methodcall_wide_exponent.json",
         "v6/authored/Header.property_accessors.json",
@@ -24411,6 +24471,7 @@
         "v6/authored/Global.serialize_SigmaProp.json",
         "v6/authored/Global.serialize_SigmaProp_conjectures.json",
         "v6/authored/Global.serialize_UnsignedBigInt.json",
+        "v6/authored/GroupElement.compressed_prefix.json",
         "v6/authored/Header.property_accessors.json",
         "v6/authored/Header.version_unparsedbytes_gate.json",
         "v6/authored/MethodCall.static_type_substitution_v6.json",
@@ -26051,12 +26112,12 @@
   "schema" : "santa-coverage/v1",
   "tier" : "eval",
   "totals" : {
-    "accepts" : 22395,
+    "accepts" : 22401,
     "distinct_methods" : 162,
     "distinct_ops" : 90,
-    "entries" : 50018,
-    "files" : 486,
-    "rejects" : 27623,
+    "entries" : 50028,
+    "files" : 487,
+    "rejects" : 27627,
     "unwalked" : 2557
   }
 }
