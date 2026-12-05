@@ -15,7 +15,7 @@ given, it is the size when this page was written; `./validate` prints the curren
 
 ## Eval
 
-About 50,000 entries in 487 files, each `ErgoTree bytes (+ its inputs) → typed value + raw JIT cost`, committed with
+About 50,000 entries in 488 files, each `ErgoTree bytes (+ its inputs) → typed value + raw JIT cost`, committed with
 the `(activated, ergoTree)` version it was blessed under.
 
 - **By provenance:** 2,026 produced by the reference interpreter (`sigma-state`) from its own language
