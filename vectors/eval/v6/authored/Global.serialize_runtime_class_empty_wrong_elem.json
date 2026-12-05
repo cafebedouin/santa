@@ -1,0 +1,62 @@
+{
+  "schema" : "santa-eval/v2",
+  "op" : "Global.serialize_runtime_class_empty_wrong_elem",
+  "blessed_by" : "jvm:sigma-state-6.0.7",
+  "source" : "santa:authored-serialize-runtime-class-empty-wrong-elem",
+  "entries" : [
+    {
+      "name" : "static_coll_byte_runtime_coll_int_empty-errored#0",
+      "script" : "[A] `Global.serialize(if (false) Coll[Byte]() else Coll[Int]())` — an empty collection of the wrong runtime class. STATIC TYPE: `Coll[Byte]`; RUNTIME VALUE: `Coll[Int]()` (empty). REFUSED (`ClassCastException: class [I cannot be cast to class [B`). THE FINDING: ergots accepts and returns `Coll(0)` at cost 45 because the element-kind checks pass vacuously on an empty collection. The JVM's cast of the backing array to the static element type's array class fires regardless of item count. **SEPARATING: empty wrong-class collection.**",
+      "tree_bytes_hex" : "0b0cdc6a03dd019501000e001000",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "static_coll_boolean_runtime_coll_int_empty-errored#1",
+      "script" : "[B] `Global.serialize(if (false) Coll[Boolean]() else Coll[Int]())` — same shape, Boolean static type. STATIC TYPE: `Coll[Boolean]`; RUNTIME VALUE: `Coll[Int]()` (empty). REFUSED (`ClassCastException: class [I cannot be cast to class [Z`). Same root cause as A: the JVM casts the backing array regardless of item count. **SEPARATING: empty wrong-class collection at Boolean element type.**",
+      "tree_bytes_hex" : "0b0cdc6a03dd019501000d001000",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    },
+    {
+      "name" : "static_coll_byte_runtime_coll_int_nonempty-errored#2",
+      "script" : "[C] `Global.serialize(if (false) Coll[Byte]() else Coll[Int](1, 2, 3))` — non-empty runtime value. STATIC TYPE: `Coll[Byte]`; RUNTIME VALUE: `Coll[Int](1, 2, 3)`. REFUSED: both the JVM and ergots error here (the cast is reached during item writing). CONTROL: confirms the divergence is specific to empty collections, not all wrong-class cases.",
+      "tree_bytes_hex" : "0b0edc6a03dd019501000e001003020406",
+      "input" : {
+        "kind" : "Int",
+        "value" : 0
+      },
+      "version" : {
+        "activated" : 3,
+        "ergoTree" : 3
+      },
+      "expected" : {
+        "value" : null,
+        "cost" : null,
+        "error" : "errored"
+      }
+    }
+  ]
+}
