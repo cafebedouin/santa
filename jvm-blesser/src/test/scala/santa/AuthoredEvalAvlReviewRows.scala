@@ -97,7 +97,13 @@ object AuthoredEvalAvlReviewRows {
   val VlGvOpt = "e4e30228"   // getVar[Option[Int]](2).get
 
   // ── rows ────────────────────────────────────────────────────────────────────────────────────────────────────────
-  case class Row(op: String, name: String, script: String, treeHex: String, ergoTree: Int, reject: Boolean)
+  /** `cause`: a refusal row's reason, a prefix of one entry of the throwable's cause chain (`causes`); blessing
+    * checks it, so a refusal for some other reason cannot bless silently. */
+  case class Row(op: String, name: String, script: String, treeHex: String, ergoTree: Int, reject: Boolean,
+                 cause: String = "")
+
+  def causes(t: Throwable): List[String] =
+    Iterator.iterate(t)(_.getCause).takeWhile(_ != null).map(c => s"${c.getClass.getSimpleName}(${c.getMessage})").toList
 
   def rows: Seq[Row] = {
     val u = OpUpdateDigest
@@ -105,7 +111,8 @@ object AuthoredEvalAvlReviewRows {
       Row(u, "deserializeTo-1byte-errored#0",
         "sigmaProp(deserializeTo[AvlTree](serialize(T.updateDigest(Coll(1)))).digest == Coll(1))  // the reader takes " +
         "33 digest bytes and the 4 bytes run out: errored",
-        tree(SIGMAPROP + EQ + digest(deserAvl(serialize(upd(T, D1)))) + cbytes(D1), 3), 3, reject = true),
+        tree(SIGMAPROP + EQ + digest(deserAvl(serialize(upd(T, D1)))) + cbytes(D1), 3), 3, reject = true,
+        cause = "IllegalArgumentException(requirement failed: Not enough bytes in the buffer: 33)"),
       Row(u, "deserializeTo-34byte-false#1",
         "sigmaProp(deserializeTo[AvlTree](serialize(T.updateDigest(34 x 0x33))).digest == d)  // the reader takes a " +
         "33-byte digest, so the tree it returns does not have d as its digest: false (the row checks the digest only)",
@@ -121,7 +128,8 @@ object AuthoredEvalAvlReviewRows {
       Row(u, "insert-1byte-v0-errored#4",
         "sigmaProp(T.updateDigest(Coll(1)).insert(Coll((K2, 0c)), Pf).isDefined)  // the same at tree v0 (unsized): " +
         "below tree v3 the failed insert raises, errored",
-        tree(SIGMAPROP + ISDEF + insert(upd(T, D1), pf), 0), 0, reject = true),
+        tree(SIGMAPROP + ISDEF + insert(upd(T, D1), pf), 0), 0, reject = true,
+        cause = "InterpreterException(Incorrect insert for CAvlTree("),
       Row(u, "updateOperations-1byte-true#5",
         "sigmaProp(T.updateDigest(Coll(1)).updateOperations(0).digest == Coll(1))  // the stored digest is kept",
         tree(SIGMAPROP + EQ + digest(updOps(upd(T, D1), "00")) + cbytes(D1), 3), 3, reject = false),
@@ -149,8 +157,17 @@ object AuthoredEvalAvlReviewRows {
     val byOp = rows.groupBy(_.op)
     Seq(OpUpdateDigest, OpUntaken).map { op =>
       val entries = byOp(op).map { r =>
-        if (r.reject)
+        if (r.reject) {
+          require(r.cause.nonEmpty, s"${r.name}: a refusal row names its cause")
+          EvalCore.evalAppliedOutcome(r.treeHex, dummyInput, Activated)._2 match {
+            case Right(vc) => sys.error(s"${r.name}: must be refused at evaluation, got $vc")
+            case Left(t) =>
+              val cs = causes(t)
+              require(cs.exists(_.startsWith(r.cause)),
+                s"${r.name}: refused for another reason (want ${r.cause}): ${cs.mkString(" <- ")}")
+          }
           SpecExtract.authoredRejectEntryV(op, r.script, r.treeHex, r.name, dummyInput, Activated, r.ergoTree)
+        }
         else
           SpecExtract.authoredEntryV(op, r.script, r.treeHex, r.name, dummyInput, Activated, r.ergoTree)
       }

@@ -87,6 +87,17 @@ class AuthoredEvalAvlReviewRowsTest extends munit.FunSuite {
     }
   }
 
+  test("the two refusals fail for the reasons their descriptions give, and not for each other's") {
+    val refusals = B.rows.filter(_.reject)
+    assert(refusals.map(_.name) == Seq("deserializeTo-1byte-errored#0", "insert-1byte-v0-errored#4"))
+    refusals.foreach { r =>
+      val cs = EvalCore.evalAppliedOutcome(r.treeHex, io.circe.Json.obj("kind" -> io.circe.Json.fromString("Int"),
+        "value" -> io.circe.Json.fromInt(0)), B.Activated)._2.left.toOption.map(B.causes).getOrElse(Nil)
+      assert(cs.exists(_.startsWith(r.cause)), s"${r.name}: ${cs.mkString(" <- ")}")
+      assert(!cs.exists(_.startsWith(refusals.filterNot(_ == r).head.cause)), s"${r.name}: the other row's cause matches too")
+    }
+  }
+
   test("staging") {
     val out = java.nio.file.Paths.get("target/authored-staging")
     B.writeVectors(out)
